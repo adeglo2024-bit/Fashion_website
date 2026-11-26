@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Maison Orévane | A fictional luxury fashion house (portfolio demo)</title>
+  <meta name="description" content="A frontend portfolio demonstration of a luxury fashion store, built with HTML, CSS and vanilla JavaScript.">
+  <meta name="theme-color" content="#0d0c0b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0c0b'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23c6a972' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+/* ========== Tokens ========== */
+:root {
+  --black: #0d0c0b;
+  --ink: #1c1a17;
+  --cream: #f4eee2;
+  --beige: #e4d8c4;
+  --gold: #c6a972;
+  --gold-deep: #75592a;
+  --white: #fffdf9;
+  --muted: #635b4f;
+  --serif: "Cormorant Garamond", "Cormorant", Garamond, Georgia, serif;
+  --sans: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
+  --gutter: clamp(1rem, 4.5vw, 4.5rem);
+  --space: clamp(4rem, 9vw, 8rem);
+  --header: 4.5rem;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ========== Base ========== */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--header); -webkit-text-size-adjust: 100%; }
+html.locked { overflow: hidden; }
+body { margin: 0; font: 300 1rem/1.7 var(--sans); color: var(--ink); background: var(--cream); overflow-wrap: break-word; }
+img { display: block; max-width: 100%; }
+figure { margin: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.08; margin: 0 0 .6em; text-wrap: balance; }
+h1 { font-size: clamp(2.9rem, 6.4vw, 6.5rem); letter-spacing: -.015em; line-height: .98; }
+h2 { font-size: clamp(2.2rem, 4.5vw, 3.75rem); }
+p { margin: 0 0 1rem; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+button:disabled { cursor: default; opacity: .35; }
+svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip-link { position: fixed; left: 1rem; top: -4rem; z-index: 50; background: var(--gold); color: var(--black); padding: .6rem 1rem; }
+.skip-link:focus { top: 1rem; }
+
+/* ========== Buttons ========== */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .7rem 1.8rem; border: 1px solid transparent; text-decoration: none; font-weight: 400; letter-spacing: .04em; text-align: center; line-height: 1.3; transition: background-color .35s var(--ease), color .35s var(--ease), border-color .35s var(--ease); }
+.btn-gold { background: var(--gold); color: var(--black); }
+.btn-gold:hover { background: var(--white); }
+.btn-dark { background: var(--black); color: var(--white); }
+.btn-dark:hover { background: var(--gold); color: var(--black); }
+.btn-line { border-color: var(--ink); }
+.btn-line:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+.btn-line-light { border-color: rgb(198 169 114 / .7); color: var(--white); }
+.btn-line-light:hover { background: var(--white); color: var(--black); border-color: var(--white); }
+.btn-block { width: 100%; }
+.text-btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; text-decoration: underline; text-underline-offset: .3em; text-decoration-color: var(--gold); }
+.icon-btn { position: relative; display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; transition: color .3s; }
+.icon-btn:hover { color: var(--gold); }
+
+/* ========== Header ========== */
+.site-header { position: fixed; inset: 0 0 auto; z-index: 20; height: var(--header); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 calc(var(--gutter) - .5rem); color: var(--white); background: var(--black); border-bottom: 1px solid transparent; transition: border-color .3s; }
+.site-header.scrolled { border-color: rgb(198 169 114 / .35); }
+.logo { font-family: var(--serif); font-size: 1.75rem; font-weight: 500; letter-spacing: .08em; text-decoration: none; line-height: 1; }
+.site-header .logo { grid-column: 2; grid-row: 1; }
+.menu-toggle { grid-column: 1; grid-row: 1; justify-self: start; }
+.main-nav { display: none; }
+.header-actions { grid-column: 3; grid-row: 1; justify-self: end; display: flex; }
+.bag-count { position: absolute; top: .2rem; right: .1rem; min-width: 1.15rem; height: 1.15rem; padding: 0 .25rem; border-radius: 1rem; background: var(--gold); color: var(--black); font: 500 .7rem/1.15rem var(--sans); text-align: center; }
+
+/* ========== Hero: copy on matte black, photograph under an arch ========== */
+.hero { display: flex; flex-direction: column; padding-top: var(--header); background: var(--black); color: var(--white); }
+.hero-media { position: relative; order: -1; height: min(62svh, 34rem); margin: .5rem var(--gutter) 0; border-radius: 50vw 50vw 0 0 / 11rem 11rem 0 0; overflow: hidden; background: #2a241c; }
+.hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.hero-copy { padding: 2.25rem var(--gutter) 3.5rem; text-align: center; }
+.hero-copy p { max-width: 34rem; margin-inline: auto; color: #d9d2c5; }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 2rem; }
+.hero-actions .btn { flex: 1 1 12rem; max-width: 18rem; }
+
+/* ========== Sections ========== */
+.section { padding: var(--space) var(--gutter); }
+.section-head { max-width: 40rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+.section-head h2 { margin-bottom: .35em; }
+.section-head p { margin: 0; color: var(--muted); }
+
+/* ========== Categories ========== */
+.category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.75rem, 2vw, 1.5rem); }
+.category { display: flex; flex-direction: column; text-align: left; min-width: 0; }
+.category-media { display: block; aspect-ratio: 3 / 4; overflow: hidden; background: var(--beige); }
+.category-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
+.category:hover img { transform: scale(1.04); }
+.category-name { font-family: var(--serif); font-size: clamp(1.25rem, 2.6vw, 2rem); line-height: 1.15; padding: .8rem 0; border-bottom: 1px solid var(--beige); transition: border-color .4s; }
+.category:hover .category-name { border-color: var(--gold-deep); }
+
+/* ========== Shop ========== */
+.shop { background: var(--white); }
+.shop-tools { display: flex; flex-direction: column; gap: 1rem; }
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { min-height: 2.75rem; padding: .4rem 1.1rem; border: 1px solid var(--beige); border-radius: 2rem; transition: .3s; }
+.chip:hover { border-color: var(--gold-deep); }
+.chip[aria-pressed="true"] { background: var(--black); border-color: var(--black); color: var(--white); }
+.sort { display: flex; align-items: center; gap: .75rem; }
+.sort select { min-height: 2.75rem; max-width: 100%; padding: 0 .5rem; background: var(--white); border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; font-size: 1rem; }
+.result-note { margin: 1.5rem 0; color: var(--muted); }
+.product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem clamp(.75rem, 2vw, 1.75rem); }
+.card { display: flex; flex-direction: column; min-width: 0; }
+.card-media { position: relative; background: var(--beige); }
+.card-open { display: block; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; }
+/* contain: the whole product is always visible, never cropped or stretched */
+.card-media img, .pd-media img, .line-media img, .result-media img { width: 100%; height: 100%; object-fit: contain; }
+.card-media img { transition: transform .8s var(--ease); }
+.card:hover .card-media img { transform: scale(1.025); }
+.fav { position: absolute; top: .5rem; right: .5rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: rgb(255 253 249 / .92); transition: transform .3s var(--ease); }
+.fav:hover { transform: scale(1.08); }
+[aria-pressed="true"] > svg { fill: var(--gold-deep); stroke: var(--gold-deep); }
+.card-body { display: flex; flex-direction: column; flex: 1; padding-top: .9rem; }
+.card-category { margin: 0; font-size: .875rem; color: var(--muted); }
+.card h3 { font-size: clamp(1.2rem, 2vw, 1.5rem); margin: .1rem 0 .25rem; }
+.card h3 button { text-align: left; line-height: 1.15; }
+.price { color: var(--gold-deep); font-weight: 400; margin-bottom: .9rem; }
+.card .btn { margin-top: auto; width: 100%; padding-inline: .5rem; }
+.empty { grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; }
+
+/* ========== Collections ========== */
+.collections { background: var(--black); color: var(--white); padding: var(--space) var(--gutter); }
+.collections .section-head p { color: #c8c0b2; }
+.collection-list { display: grid; gap: 3.5rem; }
+.collection-media { aspect-ratio: 4 / 5; overflow: hidden; background: #25201a; }
+.collection-media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+.collection-copy { padding-top: 1.5rem; }
+.collection h3 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+.collection p { color: #c8c0b2; }
+
+/* ========== About ========== */
+.about { display: grid; gap: 2.5rem; padding: var(--space) var(--gutter); background: var(--beige); }
+.about-media { align-self: center; aspect-ratio: 4 / 5; overflow: hidden; background: #d5c6ac; }
+.about-media img { width: 100%; height: 100%; object-fit: cover; }
+.about-copy { align-self: center; max-width: 36rem; }
+.lead { font: italic 400 clamp(1.45rem, 2.4vw, 1.9rem)/1.35 var(--serif); }
+/* a tailor's running stitch */
+.stitch { height: 2px; margin: 2rem 0 1.25rem; background: repeating-linear-gradient(90deg, var(--gold-deep) 0 12px, transparent 12px 20px); }
+.note, .demo-note { font-size: .875rem; color: var(--muted); }
+
+/* ========== Newsletter ========== */
+.newsletter { padding: var(--space) var(--gutter); text-align: center; }
+.newsletter form { display: flex; flex-wrap: wrap; gap: .75rem; max-width: 34rem; margin: 2rem auto 0; }
+.newsletter input { flex: 1 1 15rem; min-width: 0; min-height: 3rem; padding: .5rem 0; background: transparent; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; }
+.newsletter .btn { flex: 1 0 auto; }
+.newsletter input[aria-invalid="true"] { border-color: #8c2f24; }
+.form-message { min-height: 1.7rem; margin: .75rem 0; }
+
+/* ========== Footer ========== */
+.site-footer { display: grid; gap: 2.5rem; padding: var(--space) var(--gutter) calc(2rem + env(safe-area-inset-bottom)); background: var(--black); color: #d9d2c5; }
+.site-footer h3 { color: var(--gold); font-size: 1.4rem; }
+.site-footer nav { display: flex; flex-direction: column; align-items: flex-start; }
+.site-footer nav a { text-decoration: none; padding: .3rem 0; }
+.site-footer a:hover { color: var(--gold); }
+.footer-brand .logo { display: inline-block; font-size: 2.5rem; color: var(--white); margin-bottom: 1rem; }
+.footer-brand p { max-width: 20rem; }
+.socials { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .5rem; }
+.socials .icon-btn { border: 1px solid rgb(198 169 114 / .4); border-radius: 50%; }
+.legal { grid-column: 1 / -1; margin: 0; padding-top: 2rem; border-top: 1px solid rgb(198 169 114 / .25); font-size: .875rem; }
+
+/* ========== Dialogs ========== */
+dialog { color: var(--ink); background: var(--white); border: 0; padding: 0; overscroll-behavior: contain; }
+dialog::backdrop { background: rgb(13 12 11 / .65); }
+dialog[open] { animation: fade .35s var(--ease); }
+@keyframes fade { from { opacity: 0; transform: translateY(10px); } }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem var(--pad, 1.25rem); min-height: var(--header); }
+.dialog-head h2 { margin: 0; font-size: 2rem; }
+
+.menu-dialog { width: 100%; max-width: 100%; height: 100%; height: 100dvh; max-height: 100%; margin: 0; background: var(--black); color: var(--white); }
+.menu-dialog[open] { display: flex; flex-direction: column; }
+.menu-dialog nav { display: flex; flex-direction: column; padding: 1rem 1.5rem; }
+.menu-dialog nav a { font: 400 clamp(2rem, 9vw, 3rem)/1.2 var(--serif); text-decoration: none; padding: .45rem 0; border-bottom: 1px solid rgb(198 169 114 / .25); }
+.menu-dialog .text-btn { align-self: flex-start; margin: .5rem 1.5rem 2rem; }
+
+.search-dialog { width: min(40rem, calc(100% - 1.5rem)); max-height: min(44rem, calc(100dvh - 1.5rem)); margin: .75rem auto auto; }
+.search-dialog > input { display: block; width: calc(100% - 2.5rem); margin: 0 1.25rem 1rem; padding: .75rem 0; font-size: 1.1rem; background: transparent; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; }
+.search-results { padding: 0 1.25rem 1.25rem; }
+.result { display: flex; align-items: center; gap: 1rem; width: 100%; padding: .6rem 0; text-align: left; border-bottom: 1px solid var(--beige); }
+.result > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.result-media { width: 4rem; aspect-ratio: 3 / 4; flex: none; background: var(--beige); }
+.result-name { font: 500 1.25rem/1.2 var(--serif); }
+
+.product-dialog { width: min(66rem, calc(100% - 1rem)); max-height: calc(100dvh - 1rem); overflow-y: auto; }
+.dialog-close { position: sticky; top: .5rem; float: right; z-index: 2; margin: .5rem .5rem -3.75rem 0; border-radius: 50%; background: var(--white); }
+.pd { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pd-media { height: min(60dvh, 32rem); background: var(--beige); }
+.pd-info { padding: 1.5rem 1.25rem 2rem; min-width: 0; }
+.pd-info h2 { font-size: clamp(2rem, 4vw, 2.75rem); margin-bottom: .25rem; }
+.pd-info .price { font-size: 1.25rem; }
+fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; min-width: 0; }
+legend { padding: 0; margin-bottom: .5rem; font-weight: 400; }
+.options { display: flex; flex-wrap: wrap; gap: .5rem; }
+.size, .swatch { position: relative; cursor: pointer; }
+.size input, .swatch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.size span { display: grid; place-items: center; min-width: 2.75rem; height: 2.75rem; padding: 0 .6rem; border: 1px solid var(--beige); }
+.size input:checked + span { background: var(--black); border-color: var(--black); color: var(--white); }
+.swatch span { display: block; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--swatch); border: 4px solid var(--white); box-shadow: 0 0 0 1px var(--beige); }
+.swatch input:checked + span { box-shadow: 0 0 0 2px var(--gold-deep); }
+.size input:focus-visible + span, .swatch input:focus-visible + span { outline: 2px solid var(--gold-deep); outline-offset: 3px; }
+.buy-row { display: flex; flex-wrap: wrap; gap: .75rem; }
+.buy-row .btn { flex: 1 1 11rem; }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--beige); }
+.stepper button { width: 2.75rem; height: 2.75rem; font-size: 1.25rem; }
+.stepper output { min-width: 2rem; text-align: center; }
+.form-error { min-height: 1.7rem; margin: .5rem 0 0; color: #8c2f24; }
+
+.cart-dialog { width: min(28rem, 100%); max-width: 100%; height: 100%; height: 100dvh; max-height: 100%; margin: 0 0 0 auto; }
+.cart-dialog[open] { display: flex; flex-direction: column; }
+.cart-items { flex: 1; min-height: 0; overflow-y: auto; padding: 0 1.25rem; }
+.line { display: flex; gap: 1rem; padding: 1.25rem 0; border-top: 1px solid var(--beige); }
+.line-media { width: 5.5rem; aspect-ratio: 3 / 4; flex: none; align-self: flex-start; background: var(--beige); }
+.line-info { flex: 1; min-width: 0; }
+.line-info h3 { font-size: 1.3rem; margin-bottom: .25rem; }
+.line-info p { margin: 0; font-size: .9rem; }
+.line-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .6rem; }
+.cart-foot { padding: 1rem 1.25rem calc(.5rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--gold); }
+.cart-total { display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 1.25rem; }
+.cart-total strong { font-weight: 500; }
+.cart-foot .demo-note { margin: .5rem 0; min-height: 1.5rem; }
+
+.toast { position: fixed; inset: auto auto calc(1rem + env(safe-area-inset-bottom)) 50%; translate: -50% 0; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .8rem 1.4rem; border: 1px solid var(--gold); background: var(--black); color: var(--white); text-align: center; opacity: 0; pointer-events: none; z-index: 40; }
+.toast.show { opacity: 1; }
+.noscript { padding: 2rem; text-align: center; }
+
+/* Failed photograph fallback */
+.img-failed { position: relative; }
+.img-failed > img { visibility: hidden; }
+.img-failed::after { content: attr(data-label); position: absolute; inset: 0; display: grid; place-items: center; padding: .75rem; overflow: hidden; background: var(--beige); color: var(--muted); font: italic 1.1rem/1.2 var(--serif); text-align: center; pointer-events: none; }
+
+/* ========== Small Android phones ========== */
+@media (max-width: 359px) {
+  .logo { font-size: 1.45rem; }
+  .product-grid { grid-template-columns: minmax(0, 1fr); }
+  .category-name { font-size: 1.1rem; }
+}
+
+/* ========== Tablets ========== */
+@media (min-width: 700px) {
+  .category-grid, .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shop-tools { flex-direction: row; justify-content: space-between; align-items: flex-start; }
+  .sort { flex: none; }
+  .collection-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .about { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.5rem, 7vw, 7rem); }
+  .site-footer { grid-template-columns: 1.4fr 1fr 1.3fr; }
+  .footer-brand { grid-column: 1 / -1; }
+  .pd { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pd-media { height: 100%; min-height: 34rem; max-height: calc(100dvh - 1rem); position: sticky; top: 0; align-self: start; }
+  .pd-info { padding: 4rem 2rem 2rem; }
+}
+
+/* ========== Desktop ========== */
+@media (min-width: 1000px) {
+  .menu-toggle { display: none; }
+  .site-header { grid-template-columns: 1fr auto 1fr; padding-inline: var(--gutter); }
+  .site-header .logo { grid-column: 1; justify-self: start; }
+  .main-nav { grid-column: 2; display: flex; gap: clamp(1.5rem, 3vw, 3rem); }
+  .main-nav a { text-decoration: none; padding: .4rem 0; background: linear-gradient(var(--gold), var(--gold)) left bottom / 0 1px no-repeat; transition: background-size .35s var(--ease); }
+  .main-nav a:hover, .main-nav a:focus-visible { background-size: 100% 1px; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); height: 100svh; min-height: 40rem; max-height: 60rem; }
+  .hero-copy { align-self: center; padding: 3rem clamp(2rem, 4vw, 4rem) 3rem var(--gutter); text-align: left; }
+  .hero-copy p { margin-inline: 0; }
+  .hero-actions { justify-content: flex-start; }
+  .hero-actions .btn { flex: 0 0 auto; }
+  .hero-media { order: 0; height: auto; min-height: 0; margin: 2rem var(--gutter) 0 0; border-radius: 50vw 50vw 0 0 / 18rem 18rem 0 0; }
+  .hero-media img { position: absolute; inset: 0; }
+
+  .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .site-footer { grid-template-columns: 2fr 1fr 1.4fr 1.2fr; }
+  .footer-brand { grid-column: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Navigation -->
+  <header class="site-header" id="siteHeader">
+    <button class="icon-btn menu-toggle" data-open="menuDialog" aria-label="Open menu">
+      <svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h13"/></svg>
+    </button>
+    <a href="#home" class="logo" aria-label="Maison Orévane, home">Orévane</a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="#home">Home</a>
+      <a href="#shop">Shop</a>
+      <a href="#collections">Collections</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" data-open="searchDialog" aria-label="Search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      </button>
+      <button class="icon-btn bag-btn" data-open="cartDialog" aria-label="Shopping bag">
+        <svg viewBox="0 0 24 24"><path d="M5 8.5h14l-1 12H6zM9 11V7a3 3 0 0 1 6 0v4"/></svg>
+        <span class="bag-count" id="bagCount" hidden>0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <h1>Dressed in quiet confidence</h1>
+        <p>Maison Orévane is an imagined fashion house devoted to considered tailoring, fluid dresses, ceremonial cloth and leather made to be kept.</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="#shop">Shop collection</a>
+          <a class="btn btn-line-light" href="#about">Discover more</a>
+        </div>
+      </div>
+      <figure class="hero-media">
+        <img data-photo="hero" alt="Woman in an off-shoulder black outfit, long satin gloves and pearls" fetchpriority="high">
+      </figure>
+    </section>
+
+    <!-- Categories -->
+    <section class="section categories" id="categories" aria-labelledby="catTitle">
+      <div class="section-head">
+        <h2 id="catTitle">Shop by category</h2>
+        <p>Six rooms of the house. Choose one to see its pieces.</p>
+      </div>
+      <div class="category-grid" id="categoryGrid"></div>
+    </section>
+
+    <!-- Featured collection -->
+    <section class="section shop" id="shop" aria-labelledby="shopTitle">
+      <div class="section-head">
+        <h2 id="shopTitle">The featured collection</h2>
+        <p>Demonstration pieces with fictional prices, shown in US dollars.</p>
+      </div>
+      <div class="shop-tools">
+        <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+        <label class="sort">Sort by
+          <select id="sortSelect">
+            <option value="featured">Featured</option>
+            <option value="low">Price, low to high</option>
+            <option value="high">Price, high to low</option>
+          </select>
+        </label>
+      </div>
+      <p class="result-note" id="resultNote" aria-live="polite"></p>
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <!-- Collections -->
+    <section class="collections" id="collections" aria-labelledby="colTitle">
+      <div class="section-head">
+        <h2 id="colTitle">Collections</h2>
+        <p>Three ways into the wardrobe.</p>
+      </div>
+      <div class="collection-list" id="collectionList"></div>
+    </section>
+
+    <!-- About -->
+    <section class="about" id="about" aria-labelledby="aboutTitle">
+      <figure class="about-media">
+        <img data-photo="about" alt="Fashion design sketches on paper" loading="lazy">
+      </figure>
+      <div class="about-copy">
+        <h2 id="aboutTitle">A house built on restraint</h2>
+        <p class="lead">Orévane begins with a simple idea: a garment should still feel right long after the occasion it was bought for.</p>
+        <p>We imagine a wardrobe edited with patience. Lines are clean so the cloth can speak. Colour stays close to nature: ink, bone, sand, with a little gold where light would fall anyway.</p>
+        <p>Ceremonial dress sits beside tailoring as an equal. An agbada and a dinner jacket ask for the same things: proportion, finish and a wearer who feels at ease.</p>
+        <div class="stitch" aria-hidden="true"></div>
+        <p class="note">Maison Orévane is a fictional brand created for a frontend portfolio. It has no trading history, stores or products for sale.</p>
+      </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="newsletter" aria-labelledby="newsTitle">
+      <h2 id="newsTitle">Letters from the atelier</h2>
+      <p>New edits and styling notes, written slowly.</p>
+      <form id="newsForm" novalidate>
+        <label for="newsEmail" class="sr-only">Email address</label>
+        <input type="email" id="newsEmail" placeholder="Your email address" autocomplete="email">
+        <button type="submit" class="btn btn-dark">Subscribe</button>
+      </form>
+      <p class="form-message" id="newsMessage" role="status"></p>
+      <p class="demo-note">Frontend demonstration: no email service is connected, so nothing is sent or stored.</p>
+    </section>
+  </main>
+
+  <!-- Footer / contact -->
+  <footer class="site-footer" id="contact">
+    <div class="footer-brand">
+      <a href="#home" class="logo">Orévane</a>
+      <p>Considered clothing and leather from an imagined maison.</p>
+    </div>
+    <nav aria-label="Footer">
+      <h3>Explore</h3>
+      <a href="#home">Home</a>
+      <a href="#shop">Shop</a>
+      <a href="#collections">Collections</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div>
+      <h3>Contact</h3>
+      <p>Email: hello@example.com</p>
+      <p>Phone: +000 000 000 0000</p>
+      <p>Address: Your studio address</p>
+    </div>
+    <div>
+      <h3>Follow</h3>
+      <div class="socials">
+        <!-- Replace each button with a link to your own profile -->
+        <button class="icon-btn" data-social="Instagram" aria-label="Instagram placeholder">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/></svg>
+        </button>
+        <button class="icon-btn" data-social="Facebook" aria-label="Facebook placeholder">
+          <svg viewBox="0 0 24 24"><path d="M14 21v-8h3l.5-3.5H14V7.5c0-1.2.5-2 2-2h1.7V2.6A20 20 0 0 0 15 2.4c-2.7 0-4.4 1.6-4.4 4.5v2.6H7.5V13h3.1v8"/></svg>
+        </button>
+        <button class="icon-btn" data-social="X" aria-label="X placeholder">
+          <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg>
+        </button>
+        <button class="icon-btn" data-social="Pinterest" aria-label="Pinterest placeholder">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 20.5 12 9m-2.3 6c3.5 2 6.8-.5 6.8-3.8a4.4 4.4 0 0 0-8.9-.2c0 1.3.4 2.2 1.2 2.6"/></svg>
+        </button>
+      </div>
+      <button class="text-btn" data-social="Instagram">@your_instagram_handle</button>
+    </div>
+    <p class="legal">© <span id="year">2026</span> Maison Orévane. A fictional brand for portfolio demonstration. Photography from Unsplash and Pexels.</p>
+  </footer>
+
+  <!-- Mobile menu -->
+  <dialog class="menu-dialog" id="menuDialog" aria-label="Menu">
+    <div class="dialog-head">
+      <span class="logo">Orévane</span>
+      <button class="icon-btn" data-close aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    </div>
+    <nav aria-label="Mobile">
+      <a href="#home">Home</a>
+      <a href="#shop">Shop</a>
+      <a href="#collections">Collections</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="text-btn" id="menuFavourites">View favourites</button>
+  </dialog>
+
+  <!-- Search -->
+  <dialog class="search-dialog" id="searchDialog" aria-label="Search">
+    <div class="dialog-head">
+      <label for="searchInput">Search the collection</label>
+      <button class="icon-btn" data-close aria-label="Close search"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    </div>
+    <input type="search" id="searchInput" placeholder="Try loafer, agbada or bags" autocomplete="off">
+    <div class="search-results" id="searchResults" aria-live="polite"></div>
+  </dialog>
+
+  <!-- Product details -->
+  <dialog class="product-dialog" id="productDialog" aria-labelledby="pdName">
+    <button class="icon-btn dialog-close" data-close aria-label="Close product details"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    <div class="pd" id="productDetail"></div>
+  </dialog>
+
+  <!-- Shopping bag -->
+  <dialog class="cart-dialog" id="cartDialog" aria-labelledby="cartTitle">
+    <div class="dialog-head">
+      <h2 id="cartTitle">Your bag</h2>
+      <button class="icon-btn" data-close aria-label="Close bag"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-foot" id="cartFoot">
+      <div class="cart-total"><span>Total</span><strong id="cartTotal">$0</strong></div>
+      <button class="btn btn-dark btn-block" id="checkoutBtn">Checkout</button>
+      <p class="demo-note" id="checkoutMessage" role="status"></p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" popover="manual"></div>
+
+  <noscript><p class="noscript">Please enable JavaScript to browse the collection.</p></noscript>
+  <script>
+/* Catalogue data. All products and prices are fictional.
+   To swap a photograph, change it here only. A value can be a URL
+   or a local path such as "images/hero.jpg". */
+
+const unsplash = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=max&w=1200&q=80`;
+const pexels = (id) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1200`;
+
+const PHOTOS = {
+  hero: unsplash("1760969485983-c7b370a1532f"),
+  about: unsplash("1557777586-f6682739fcf3"),
+};
+
+const COLOURS = {
+  Black: "#12100e", Ivory: "#eee6d6", Navy: "#1d2740", Camel: "#b38b5d",
+  Chocolate: "#4a2f21", Stone: "#a9a196", Champagne: "#cdb27e", Burgundy: "#5a1f28",
+};
+
+const SIZES = {
+  clothing: ["XS", "S", "M", "L", "XL"],
+  tailoring: ["46", "48", "50", "52", "54"],
+  shoes: ["39", "40", "41", "42", "43", "44", "45"],
+  one: ["One size"],
+};
+
+const CATEGORIES = ["Men", "Women", "Traditional Wear", "Shoes", "Bags", "Accessories"];
+
+const CATEGORY_TITLES = {
+  Men: "Men's Fashion", Women: "Women's Fashion", "Traditional Wear": "Traditional Wear",
+  Shoes: "Shoes", Bags: "Bags", Accessories: "Accessories",
+};
+
+function product(id, name, category, price, photo, alt, sizes, colours, description) {
+  return { id, name, category, price, image: photo, alt, sizes: SIZES[sizes], colours, description };
+}
+
+const PRODUCTS = [
+  product("w-velvet", "Soirée Velvet Suit", "Women", 1480, unsplash("1650092058245-659227057eb3"),
+    "Woman in a navy velvet suit beside a tree", "clothing", ["Navy", "Black", "Burgundy"],
+    "A softly structured jacket and matching trouser in velvet, made for evenings that run long."),
+  product("m-city", "Marlowe Two-Piece Suit", "Men", 1650, unsplash("1617137968427-85924c800a22"),
+    "Man in a blue suit standing on a pavement", "tailoring", ["Navy", "Black", "Stone"],
+    "A close, clean suit with a notched lapel and a trouser cut to fall without a break."),
+  product("t-regent", "Regent Agbada Ensemble", "Traditional Wear", 1250, pexels("31485635"),
+    "Man wearing a traditional Nigerian agbada indoors", "clothing", ["Ivory", "Navy", "Chocolate"],
+    "A generous flowing robe with matching tunic and trouser, imagined for weddings and ceremony."),
+  product("b-atelier", "Atelier Top-Handle Bag", "Bags", 890, unsplash("1598532163257-ae3c6b2524b6"),
+    "Brown leather handbag on a white surface", "one", ["Chocolate", "Camel", "Black"],
+    "A structured leather handbag with a compact shape that holds the day's essentials."),
+  product("w-lace", "Lucienne Lace-Trim Dress", "Women", 960, unsplash("1650091903713-158ac1a43948"),
+    "Woman in a blue dress with lace trim", "clothing", ["Navy", "Ivory", "Black"],
+    "A fluid dress finished with fine lace, light enough to move with every step."),
+  product("s-penny", "Rive Suede Penny Loafer", "Shoes", 520, unsplash("1576792741377-eb0f4f6d1a47"),
+    "Pair of brown suede penny loafers", "shoes", ["Chocolate", "Camel", "Black"],
+    "A supple suede loafer with a classic penny strap, easy with tailoring or denim."),
+  product("a-heure", "Heure Dorée Watch", "Accessories", 740, unsplash("1604242692760-2f7b0c26856d"),
+    "Gold and white analogue watch", "one", ["Champagne", "Black"],
+    "A pared-back dial in a warm gold-tone case. A demonstration piece with no technical claims."),
+  product("m-noir", "Noir Evening Jacket", "Men", 1120, unsplash("1617127365659-c47fa864d8bc"),
+    "Man in a black suit jacket and sunglasses", "tailoring", ["Black", "Navy"],
+    "A sharp black jacket with a quiet finish, equally at home over a shirt or fine knit."),
+  product("t-heritage", "Heritage Embroidered Agbada", "Traditional Wear", 1420, pexels("31485658"),
+    "Man in traditional agbada attire", "clothing", ["Ivory", "Black", "Burgundy"],
+    "A ceremonial three-piece with embroidered detail and a broad, graceful silhouette."),
+  product("w-colonne", "Colonne Long-Sleeve Dress", "Women", 1040, unsplash("1601597565151-70c4020dc0e1"),
+    "Woman in a black and white long-sleeve dress", "clothing", ["Black", "Ivory"],
+    "A long-sleeve dress with graphic contrast and an unfussy line."),
+  product("s-velours", "Velours Evening Loafer", "Shoes", 610, unsplash("1784822041091-c827cb005dcd"),
+    "Two black patterned velvet loafers on a white surface", "shoes", ["Black", "Burgundy"],
+    "A patterned velvet slip-on for formal evenings."),
+  product("b-sling", "Passage Crossbody Bag", "Bags", 680, unsplash("1600857062241-98e5dba7f214"),
+    "Brown leather sling bag on a white background", "one", ["Camel", "Chocolate", "Black"],
+    "A hands-free leather bag with a slim strap and a relaxed shape."),
+  product("m-sartor", "Sartor Black Suit", "Men", 1580, unsplash("1618886614638-80e3c103d31a"),
+    "Man in a black suit standing on a concrete floor", "tailoring", ["Black", "Stone"],
+    "A black suit with a modern, narrow line for occasions that ask for precision."),
+  product("t-sovereign", "Sovereign Ceremony Robe", "Traditional Wear", 1360, pexels("31485660"),
+    "Man in rich traditional Nigerian attire", "clothing", ["Champagne", "Ivory", "Navy"],
+    "A statement robe designed around presence, drape and rich surface detail."),
+  product("s-nuit", "Nuit Leather Loafer", "Shoes", 480, unsplash("1760616172899-0681b97a2de3"),
+    "Black loafers on a white background", "shoes", ["Black", "Chocolate"],
+    "The everyday black loafer, simple in shape and finish."),
+  product("a-meridian", "Meridian Two-Tone Watch", "Accessories", 820, unsplash("1600003014755-ba31aa59c4b6"),
+    "Silver and gold round analogue watch", "one", ["Champagne", "Stone"],
+    "A two-tone round watch that bridges daytime and evening dress."),
+];
+
+const CATEGORY_PHOTOS = {
+  Men: "m-city", Women: "w-velvet", "Traditional Wear": "t-regent",
+  Shoes: "s-penny", Bags: "b-atelier", Accessories: "a-heure",
+};
+
+const COLLECTIONS = [
+  { name: "The Evening Edit", text: "Velvet, lace and black tailoring for after dark.", ids: ["w-velvet", "w-lace", "m-noir", "s-velours", "a-heure"], cover: "w-lace" },
+  { name: "Ceremony", text: "Robes and finishing pieces for the days that matter most.", ids: ["t-regent", "t-heritage", "t-sovereign", "s-nuit", "a-meridian"], cover: "t-heritage" },
+  { name: "The Sartorial Line", text: "Suits, loafers and leather for the working week.", ids: ["m-city", "m-sartor", "w-colonne", "s-penny", "b-atelier", "b-sling"], cover: "m-sartor" },
+];
+</script>
+  <script>
+"use strict";
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const money = (n) => "$" + n.toLocaleString("en-US");
+const byId = (id) => PRODUCTS.find((p) => p.id === id);
+const MAX_QTY = 10;
+
+const CART_KEY = "orevane.cart.v1";
+const FAV_KEY = "orevane.favourites.v1";
+
+/* ---------- Storage (safe if blocked or corrupted) ---------- */
+function load(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(value) ? value : [];
+  } catch { return []; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* keep in memory */ }
+}
+
+// Only keep saved lines that still match the catalogue.
+const validLines = (lines) => lines.filter((l) => {
+  const p = l && byId(l.id);
+  return p && p.sizes.includes(l.size) && p.colours.includes(l.colour) &&
+    Number.isInteger(l.qty) && l.qty > 0 && l.qty <= MAX_QTY;
+});
+
+let cart = validLines(load(CART_KEY));
+let favourites = new Set(load(FAV_KEY).filter(byId));
+
+const state = { filter: "All", collection: null, sort: "featured" };
+
+/* ---------- Shared markup ---------- */
+const img = (p, extra = "") => `<img src="${p.image}" alt="${p.alt}" data-label="${p.name}" loading="lazy" decoding="async" ${extra}>`;
+
+const heart = `<svg viewBox="0 0 24 24"><path d="M12 20s-8-4.9-8-11a4.4 4.4 0 0 1 8-2.5A4.4 4.4 0 0 1 20 9c0 6.1-8 11-8 11z"/></svg>`;
+
+const favButton = (p) => `<button class="fav" data-fav="${p.id}" aria-pressed="${favourites.has(p.id)}"
+  aria-label="Favourite ${p.name}">${heart}</button>`;
+
+// If a photograph cannot load, show a quiet labelled panel instead of a broken icon.
+document.addEventListener("error", (event) => {
+  const el = event.target;
+  if (el.tagName !== "IMG" || !el.parentElement) return;
+  el.parentElement.classList.add("img-failed");
+  el.parentElement.dataset.label = el.dataset.label || el.alt;
+}, true);
+
+/* ---------- Categories, collections ---------- */
+function renderCategories() {
+  $("#categoryGrid").innerHTML = CATEGORIES.map((c) => {
+    const p = byId(CATEGORY_PHOTOS[c]);
+    return `<button class="category" data-category="${c}">
+      <span class="category-media">${img(p)}</span>
+      <span class="category-name">${CATEGORY_TITLES[c]}</span>
+    </button>`;
+  }).join("");
+}
+
+function renderCollections() {
+  $("#collectionList").innerHTML = COLLECTIONS.map((col, i) => `
+    <article class="collection">
+      <div class="collection-media">${img(byId(col.cover))}</div>
+      <div class="collection-copy">
+        <h3>${col.name}</h3>
+        <p>${col.text}</p>
+        <button class="btn btn-line-light" data-collection="${i}">View ${col.ids.length} pieces</button>
+      </div>
+    </article>`).join("");
+}
+
+/* ---------- Shop grid ---------- */
+function visibleProducts() {
+  let list = PRODUCTS.slice();
+  if (state.collection !== null) list = list.filter((p) => COLLECTIONS[state.collection].ids.includes(p.id));
+  else if (state.filter === "Favourites") list = list.filter((p) => favourites.has(p.id));
+  else if (state.filter !== "All") list = list.filter((p) => p.category === state.filter);
+  if (state.sort === "low") list.sort((a, b) => a.price - b.price);
+  if (state.sort === "high") list.sort((a, b) => b.price - a.price);
+  return list;
+}
+
+function renderFilters() {
+  $("#filters").innerHTML = ["All", ...CATEGORIES, "Favourites"].map((f) =>
+    `<button class="chip" data-filter="${f}" aria-pressed="${state.collection === null && state.filter === f}">${f}</button>`
+  ).join("");
+}
+
+function renderProducts() {
+  const list = visibleProducts();
+  const label = state.collection !== null ? COLLECTIONS[state.collection].name : state.filter === "All" ? "All pieces" : state.filter;
+  $("#resultNote").textContent = `${label}: ${list.length} ${list.length === 1 ? "piece" : "pieces"}`;
+  $("#productGrid").innerHTML = list.length ? list.map((p) => `
+    <article class="card">
+      <div class="card-media">
+        <button class="card-open" data-view="${p.id}" aria-label="View ${p.name}">${img(p)}</button>
+        ${favButton(p)}
+      </div>
+      <div class="card-body">
+        <p class="card-category">${p.category}</p>
+        <h3><button data-view="${p.id}">${p.name}</button></h3>
+        <p class="price">${money(p.price)}</p>
+        <button class="btn btn-line" data-add="${p.id}">Add to bag</button>
+      </div>
+    </article>`).join("")
+    : `<div class="empty"><p>${state.filter === "Favourites" ? "No favourites yet. Tap the heart on any piece to save it here." : "No pieces here yet."}</p>
+       <button class="btn btn-line" data-filter="All">Show all pieces</button></div>`;
+}
+
+function showInShop(filter, collection = null) {
+  state.filter = filter;
+  state.collection = collection;
+  renderFilters();
+  renderProducts();
+  $("#shop").scrollIntoView();
+}
+
+function toggleFavourite(id) {
+  favourites.has(id) ? favourites.delete(id) : favourites.add(id);
+  save(FAV_KEY, [...favourites]);
+  $$(`[data-fav="${id}"]`).forEach((b) => b.setAttribute("aria-pressed", favourites.has(id)));
+  if (state.filter === "Favourites" && state.collection === null) renderProducts();
+  toast(favourites.has(id) ? "Saved to favourites" : "Removed from favourites");
+}
+
+/* ---------- Dialogs ---------- */
+function openDialog(id) {
+  const dialog = document.getElementById(id);
+  if (dialog.open) return;
+  $$("dialog[open]").forEach((d) => d.close());
+  dialog.showModal();
+  document.documentElement.classList.add("locked");
+}
+
+function closeDialog(dialog) {
+  dialog.close();
+}
+
+$$("dialog").forEach((dialog) => {
+  dialog.addEventListener("close", () => {
+    if (!$("dialog[open]")) document.documentElement.classList.remove("locked");
+  });
+  // A click on the backdrop targets the dialog element itself.
+  dialog.addEventListener("click", (e) => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialog(dialog);
+  });
+});
+
+/* ---------- Product details ---------- */
+let selection = null;
+
+function openProduct(id) {
+  const p = byId(id);
+  selection = { id, size: p.sizes.length === 1 ? p.sizes[0] : null, colour: p.colours[0], qty: 1 };
+  $("#productDetail").innerHTML = `
+    <div class="pd-media">${img(p, 'loading="eager"')}</div>
+    <div class="pd-info">
+      <p class="card-category">${p.category}</p>
+      <h2 id="pdName">${p.name}</h2>
+      <p class="price">${money(p.price)}</p>
+      <p>${p.description}</p>
+      <fieldset>
+        <legend>Size</legend>
+        <div class="options">${p.sizes.map((s) => `
+          <label class="size"><input type="radio" name="size" value="${s}" ${selection.size === s ? "checked" : ""}><span>${s}</span></label>`).join("")}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Colour: <span id="colourName">${selection.colour}</span></legend>
+        <div class="options">${p.colours.map((c) => `
+          <label class="swatch" title="${c}"><input type="radio" name="colour" value="${c}" ${selection.colour === c ? "checked" : ""} aria-label="${c}"><span style="--swatch:${COLOURS[c]}"></span></label>`).join("")}
+        </div>
+      </fieldset>
+      <div class="buy-row">
+        <div class="stepper" role="group" aria-label="Quantity">
+          <button data-step="-1" aria-label="Decrease quantity">−</button>
+          <output id="pdQty">1</output>
+          <button data-step="1" aria-label="Increase quantity">+</button>
+        </div>
+        <button class="btn btn-dark" id="pdAdd">Add to cart</button>
+      </div>
+      <p class="form-error" id="pdError" role="alert"></p>
+      <button class="text-btn" data-fav="${p.id}" aria-pressed="${favourites.has(p.id)}">${heart} Favourite</button>
+      <p class="demo-note">Demonstration product. The photograph is illustrative and does not change with the colour chosen.</p>
+    </div>`;
+  openDialog("productDialog");
+  $("#productDialog").scrollTop = 0;
+}
+
+$("#productDetail").addEventListener("change", (e) => {
+  if (e.target.name === "size") { selection.size = e.target.value; $("#pdError").textContent = ""; }
+  if (e.target.name === "colour") { selection.colour = e.target.value; $("#colourName").textContent = e.target.value; }
+});
+
+$("#productDetail").addEventListener("click", (e) => {
+  const step = e.target.closest("[data-step]");
+  if (step) {
+    selection.qty = Math.min(MAX_QTY, Math.max(1, selection.qty + Number(step.dataset.step)));
+    $("#pdQty").textContent = selection.qty;
+  }
+  if (e.target.closest("#pdAdd")) {
+    if (!selection.size) {
+      $("#pdError").textContent = "Choose a size to add this piece.";
+      $('#productDetail input[name="size"]').focus();
+      return;
+    }
+    addToCart(selection);
+    openDialog("cartDialog");
+  }
+});
+
+/* ---------- Cart ---------- */
+const sameLine = (a, b) => a.id === b.id && a.size === b.size && a.colour === b.colour;
+
+function addToCart({ id, size, colour, qty }) {
+  const line = cart.find((l) => sameLine(l, { id, size, colour }));
+  if (line) line.qty = Math.min(MAX_QTY, line.qty + qty);
+  else cart.push({ id, size, colour, qty });
+  updateCart();
+}
+
+// The card button adds one-size pieces at once; sized pieces open details first.
+function quickAdd(id) {
+  const p = byId(id);
+  if (p.sizes.length > 1) {
+    openProduct(id);
+    $("#pdError").textContent = "Choose a size to add this piece.";
+    return;
+  }
+  addToCart({ id, size: p.sizes[0], colour: p.colours[0], qty: 1 });
+  toast(`${p.name} added to your bag`);
+}
+
+function updateCart() {
+  save(CART_KEY, cart);
+  renderCart();
+}
+
+function renderCart() {
+  const count = cart.reduce((n, l) => n + l.qty, 0);
+  const total = cart.reduce((n, l) => n + l.qty * byId(l.id).price, 0);
+
+  $("#bagCount").textContent = count;
+  $("#bagCount").hidden = count === 0;
+  $(".bag-btn").setAttribute("aria-label", `Shopping bag, ${count} ${count === 1 ? "item" : "items"}`);
+  $("#cartTotal").textContent = money(total);
+  $("#cartFoot").hidden = count === 0;
+  $("#checkoutMessage").textContent = "";
+
+  $("#cartItems").innerHTML = count ? cart.map((l, i) => {
+    const p = byId(l.id);
+    return `<div class="line">
+      <div class="line-media">${img(p)}</div>
+      <div class="line-info">
+        <h3>${p.name}</h3>
+        <p>${l.colour}, ${p.sizes.length === 1 ? "one size" : "size " + l.size}</p>
+        <p>${money(p.price * l.qty)}</p>
+        <div class="line-controls">
+          <div class="stepper" role="group" aria-label="Quantity of ${p.name}">
+            <button data-qty="-1" data-index="${i}" aria-label="Decrease quantity" ${l.qty === 1 ? "disabled" : ""}>−</button>
+            <output>${l.qty}</output>
+            <button data-qty="1" data-index="${i}" aria-label="Increase quantity" ${l.qty === MAX_QTY ? "disabled" : ""}>+</button>
+          </div>
+          <button class="text-btn" data-remove="${i}" aria-label="Remove ${p.name}">Remove</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("")
+    : `<div class="empty"><p>Your bag is empty.</p><button class="btn btn-line" data-continue>Browse the collection</button></div>`;
+}
+
+$("#cartItems").addEventListener("click", (e) => {
+  const qty = e.target.closest("[data-qty]");
+  const remove = e.target.closest("[data-remove]");
+  if (qty) {
+    const { index, qty: delta } = qty.dataset;
+    cart[index].qty = Math.min(MAX_QTY, Math.max(1, cart[index].qty + Number(delta)));
+    updateCart();
+    const again = $(`[data-index="${index}"][data-qty="${delta}"]:not(:disabled)`) || $(`[data-index="${index}"]:not(:disabled)`);
+    again?.focus();
+  }
+  if (remove) {
+    cart.splice(Number(remove.dataset.remove), 1);
+    updateCart();
+    $("#cartDialog [data-close]").focus();
+  }
+  if (e.target.closest("[data-continue]")) showInShopFromDialog();
+});
+
+function showInShopFromDialog() {
+  $$("dialog[open]").forEach(closeDialog);
+  document.documentElement.classList.remove("locked");
+  showInShop("All");
+}
+
+$("#checkoutBtn").addEventListener("click", () => {
+  $("#checkoutMessage").textContent = "This is a portfolio demonstration. No payment is taken and no order is placed.";
+});
+
+// Keep the bag in step across browser tabs.
+window.addEventListener("storage", (e) => {
+  if (e.key === CART_KEY) { cart = validLines(load(CART_KEY)); renderCart(); }
+});
+
+/* ---------- Search ---------- */
+function renderSearch() {
+  const terms = $("#searchInput").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const box = $("#searchResults");
+  if (!terms.length) { box.innerHTML = ""; return; }
+  const found = PRODUCTS.filter((p) => {
+    const words = `${p.name} ${p.category} ${CATEGORY_TITLES[p.category]} ${p.description}`.toLowerCase().split(/[^a-zà-ÿ']+/);
+    return terms.every((t) => words.some((w) => w.startsWith(t)));
+  });
+  box.innerHTML = found.length ? found.map((p) => `
+    <button class="result" data-view="${p.id}">
+      <span class="result-media">${img(p)}</span>
+      <span><span class="result-name">${p.name}</span><span>${p.category}, ${money(p.price)}</span></span>
+    </button>`).join("")
+    : `<p>No pieces match that search. Try “suit”, “bag” or “loafer”.</p>`;
+}
+$("#searchInput").addEventListener("input", renderSearch);
+
+/* ---------- Toast ---------- */
+let toastTimer;
+function toast(message) {
+  const el = $("#toast");
+  el.textContent = message;
+  if (el.showPopover) {
+    if (el.matches(":popover-open")) el.hidePopover();
+    el.showPopover();
+  }
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.remove("show");
+    if (el.hidePopover && el.matches(":popover-open")) el.hidePopover();
+  }, 2600);
+}
+
+/* ---------- Global clicks ---------- */
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button, a");
+  if (!t) return;
+  const d = t.dataset;
+  if (d.open) {
+    openDialog(d.open);
+    if (d.open === "searchDialog") $("#searchInput").focus();
+  } else if (t.hasAttribute("data-close")) closeDialog(t.closest("dialog"));
+  else if (d.view) openProduct(d.view);
+  else if (d.add) quickAdd(d.add);
+  else if (d.fav) toggleFavourite(d.fav);
+  else if (d.category) showInShop(d.category);
+  else if (d.collection) showInShop("All", Number(d.collection));
+  else if (d.filter) { state.filter = d.filter; state.collection = null; renderFilters(); renderProducts(); $(`#filters [data-filter="${d.filter}"]`).focus({ preventScroll: true }); }
+  else if (d.social) toast(`${d.social} link is a placeholder. Add your profile URL.`);
+});
+
+// Mobile menu: close first so the page can scroll, then follow the link.
+$("#menuDialog").addEventListener("click", (e) => {
+  const link = e.target.closest("a");
+  if (!link) return;
+  e.preventDefault();
+  closeDialog($("#menuDialog"));
+  document.documentElement.classList.remove("locked");
+  const hash = link.getAttribute("href");
+  try { history.pushState(null, "", hash); } catch { /* blocked in some previews */ }
+  requestAnimationFrame(() => $(hash).scrollIntoView());
+});
+
+$("#menuFavourites").addEventListener("click", showInShopFavourites);
+function showInShopFavourites() {
+  closeDialog($("#menuDialog"));
+  document.documentElement.classList.remove("locked");
+  requestAnimationFrame(() => showInShop("Favourites"));
+}
+
+$("#sortSelect").addEventListener("change", (e) => { state.sort = e.target.value; renderProducts(); });
+
+/* ---------- Newsletter (demonstration only) ---------- */
+$("#newsForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = $("#newsEmail");
+  const message = $("#newsMessage");
+  const valid = input.value.trim() !== "" && input.checkValidity();
+  input.setAttribute("aria-invalid", !valid);
+  if (!valid) {
+    message.textContent = "Enter a full email address, such as name@example.com.";
+    input.focus();
+    return;
+  }
+  message.textContent = "Demonstration complete. Your address was not sent or saved.";
+  e.target.reset();
+});
+
+/* ---------- Header and start-up ---------- */
+const header = $("#siteHeader");
+const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 20);
+window.addEventListener("scroll", onScroll, { passive: true });
+
+$$("[data-photo]").forEach((el) => { el.src = PHOTOS[el.dataset.photo]; });
+$("#year").textContent = new Date().getFullYear();
+renderCategories();
+renderCollections();
+renderFilters();
+renderProducts();
+renderCart();
+onScroll();
+</script>
+</body>
+</html>
